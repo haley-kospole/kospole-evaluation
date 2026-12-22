@@ -57,7 +57,7 @@ nav a.on{box-shadow:inset 3px 0 var(--brand)}
 <a href="#schedule" title="평가 일정"><span>일정</span><em>평가 일정</em></a>
 <a href="#kpi" title="작성 현황" data-soon="1"><span>현황</span><em>작성 현황</em></a>
 <a href="#library" title="자료실"><span>자료</span><em>자료실</em></a>
-<a href="#qna" title="질의응답" data-soon="1"><span>질의</span><em>질의응답</em></a>
+<a href="#qna" title="FAQ"><span>FAQ</span><em>FAQ</em></a>
 <a href="#people" title="담당자 정보"><span>담당</span><em>담당자 정보</em></a>
 </nav><div class="side-note">파일은 사내 클라우드에 두고<br>이 현황판에는 링크만 둡니다.</div></aside>
 
@@ -216,6 +216,17 @@ tr:last-child td{border-bottom:0}
 .nl li:last-child{border-bottom:0}
 .tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:5px;color:#fff;background:var(--c)}
 .nl b{font-weight:600;font-size:15px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px;font-weight:700;font-size:16px;line-height:1.5}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400;color:var(--muted);flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq summary:hover{background:var(--hover)}
+.faq .q{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:14px;font-weight:800}
+.faq .aq{background:var(--accent)}
+.faq .a{display:flex;gap:12px;padding:0 18px 18px;font-size:15px;line-height:1.8;word-break:keep-all}
+.faq .a p{margin:0;padding-top:1px}
 .nl .nt{all:unset;cursor:pointer;font-weight:600;font-size:15px;text-align:left}
 .nl .nt:hover{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
 .nl .nt:focus-visible{outline:3px solid var(--brand2);outline-offset:3px;border-radius:4px}
@@ -227,6 +238,7 @@ tr:last-child td{border-bottom:0}
 .mdh p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .mdh button{margin-left:auto;flex:none;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--white);font-size:20px;line-height:1}
 .mdb{padding:18px 22px 24px;overflow:auto;font-size:15px;line-height:1.8;word-break:keep-all}
+.mdb .pre{white-space:pre-wrap}
 .mdb .soon{text-align:center;font-size:16px;margin:16px 0;color:var(--muted)}
 .nl small{color:var(--muted);font-size:13px;white-space:nowrap}
 .nl .ans{grid-column:2/-1;color:var(--muted);font-size:14px}
@@ -269,9 +281,9 @@ tr:last-child td{border-bottom:0}
 </section>
 
 <section class="sec" id="qna">
-<div class="head"><h2>질의응답</h2></div>
-<p class="hint">편람 해석 질의와 회신을 쌓아 두고 반복 문의에 답합니다.</p>
-<div class="card"><ul class="nl" id="ql"></ul></div>
+<div class="head"><h2>FAQ</h2></div>
+<p class="hint">자주 묻는 질문입니다. 질문을 누르면 답변이 열립니다.</p>
+<div class="card faq" id="ql"></div>
 </section>
 
 <style>
@@ -324,8 +336,8 @@ const KPI=[
 ['주요사업','판매채널 운영 효율','사업기획팀','장○○','2026-12-31','v01',1,'계량 산식 편람 개정 반영 필요'],
 ['주요사업','불법도박 대응','사업기획팀','임○○','2026-12-31','v03',3,''],
 ['주요사업','스포츠단 재능기부 프로그램','ESG성과팀','오○○','2026-12-31','v01',1,'']];
-const NOTICE=[["안내", "경영실적 평가 작성안내사항", "12.22", "var(--brand)", "안녕하십니까,\nESG성과팀입니다.\n\n경영실적평가 추진일정(안)을 공유드리며,\n차주 2026년도 평가편람 통보 시 재공유드리겠습니다.\n\n2025년도 평가편람 등 자료실에 있는 자료와\n작성양식을 활용하시어 작성 시작해주시면 됩니다.\n\n첫 컨설팅은 1월 6일부터 시작되며,\n컨설팅을 위하여 4일 오전까지 초안 작성 완료가 필요합니다.\n\n12월 28일까지 제목(안)을 31일까지 초안을 클라우드에 업로드 부탁드립니다.\n\n첫 평가 수감이라 준비가 부족하지만, 개선이 필요한 점을 전달해 주신다면 반영하여 보완해 나갈 수 있도록 하겠습니다.\n\n궁금한 점은 말씀주세요.\n감사합니다."]];
-const QNA=[['비계량 지표 분량 제한은 부록 포함인가요?','본문 기준이며, 부록은 별도 제한 없음 (12.09 회신)'],['전년 대비 실적은 몇 개년 추이를 보여야 하나요?','최근 3개년 추이 원칙, 신설 사업은 착수연도부터'],['외부 인증 실적도 증빙으로 쓸 수 있나요?','평가대상 기간 내 취득분만 인정']];
+const NOTICE=[["안내", "보고서 작성 방법 안내", "12.22", "var(--brand)", " 1. 평가편람 이해하기\n  - 평가편람, 비계량지표 매뉴얼, 작성지침 이해하기\n  - 평가편람 체크리스트 확인하기\n\n 2. 보고서 아젠다 구상하기\n  - 공단, 한체산 보고서 내 동일지표 보고서 정독하기\n    * 필요 시, 경평장에 비치된 타 기관 모범 보고서 정독하기\n  - 타 기관 보고서 제목 벤치마킹 파일 확인하기\n  - 어떤 내용(실적)을 보고서에 담을지 구상하기\n  - 실적을 정리하여 작성양식에 맞는 제목으로 실적 구체화하기\n\n 3. 보고서 작성\n  - 양식 배정된 페이지를 준수하여 제목에 맞는 내용으로 작성하기\n  - 보고서 작성 원칙 및 템플릿 확인하여 내용에 맞는 보고서 양식 선택하여 작성하기\n  - 평가편람 체크리스트와 비교하여 누락된 항목은 없는지 점검하기"], ["안내", "경영실적 평가 작성안내사항", "12.22", "var(--brand)", "안녕하십니까,\nESG성과팀입니다.\n\n경영실적평가 추진일정(안)을 공유드리며,\n차주 2026년도 평가편람 통보 시 재공유드리겠습니다.\n\n2025년도 평가편람 등 자료실에 있는 자료와\n작성양식을 활용하시어 작성 시작해주시면 됩니다.\n\n첫 컨설팅은 1월 6일부터 시작되며,\n컨설팅을 위하여 4일 오전까지 초안 작성 완료가 필요합니다.\n\n12월 28일까지 제목(안)을 31일까지 초안을 클라우드에 업로드 부탁드립니다.\n\n첫 평가 수감이라 준비가 부족하지만, 개선이 필요한 점을 전달해 주신다면 반영하여 보완해 나갈 수 있도록 하겠습니다.\n\n궁금한 점은 말씀주세요.\n감사합니다."]];
+const QNA=[["AI구독 지원이 되나요?", "2027년도부터 제미나이를 회사 계정으로 사용할 수 있도록 준비하고 있습니다."], ["개인 AI 써서 작성해도 되나요?", "유료로 사용하는 보안이 보장된 AI만 사용을 권장드리며, 작성양식 및 편람, 매뉴얼은 업로드하여 사용하셔도 됩니다.\n(단, 공단, 한체산 자료는 원본을 사용하지 말아주세요.)"], ["잘 모르겠다면 누구랑 이야기해야 하나요?", "작성, 실적, 성과는 모두 담당팀의 소관입니다. 제목 도출 등 작성 자체에 대한 논의는 담당 팀장님, 실장님과 해주시길 당부드립니다.\n편람 해석의 어려움, 추가로 필요한 자료가 있다면 '담당자 정보' 메뉴를 확인하시어 지표별 ESG성과팀 담당자에게 문의주세요."], ["아무리 읽어봐도 지표에 딱 맞는 올해 실적이 없는데 어떻게 해야 하나요?", "최대한 중장기 경영전략과 연계하여 작성하고, 실운영 실적과 상이하다면 12월 말까지 중장기(5년) 로드맵 첫 단계로 구성하여 별도의 기안문을 결재받아 보고서를 작성해주세요."], ["컨설팅은 어떻게 진행되나요?", "컨설팅은 작성된 초안, 1차본, 2차본 보고서를 가지고 컨설턴트가 평가위원의 입장에서 지적받을 수 있는 사항을 미리 알려주는 등 보고서에 대한 의견을 제시해 주고, 더 나은 방향으로 갈 수 있도록 지원해 주는 역할을 합니다.\n(어떻게 무엇을 쓸지 가르쳐 주는 시간이 아닙니다.)"]];
 const DL=["평가편람", "작성지침", "비계량보고서 작성지침", "25년도 평가 결과"];
 const CL=["보고서(ㅎㄱㅊㅇㅅㅇㄱㅂ)", "보고서(ㄱㅁㅊㅇㅈㅎㄱㄷ)", "보고서(ㅌㄱㄷㅈㅎㅈㄷ)", "중장기 경영전략", "벤치마킹 자료", "계획서&보고자료", "협의체 회의자료", "건전화 평가 보고서", "국정과제"];
 /* 자료실 링크·최종 업로드일 — 자료명:[두레이 주소, 'YYYY-MM-DD'] */
@@ -397,9 +409,9 @@ function closeModal(){md0.hidden=true;document.body.style.overflow=''}
 $('#mClose').addEventListener('click',closeModal);
 md0.addEventListener('click',e=>{if(e.target===md0)closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!md0.hidden)closeModal()});
-$('#nl').addEventListener('click',e=>{const b=e.target.closest('.nt');if(!b)return;const x=NOTICE[b.dataset.i];openModal(x[1],esc(x[4]).replace(/\n/g,'<br>'),x[0]+' · '+x[2]+' · ESG성과팀')});
+$('#nl').addEventListener('click',e=>{const b=e.target.closest('.nt');if(!b)return;const x=NOTICE[b.dataset.i];openModal(x[1],'<div class="pre">'+esc(x[4])+'</div>',x[0]+' · '+x[2]+' · ESG성과팀')});
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-soon]');if(!a)return;e.preventDefault();openModal(a.title,'<p class="soon">준비 중입니다.<br>빠른 시일 내에 열겠습니다.</p>','')});
-$('#ql').innerHTML=QNA.map(x=>`<li><span class="tag" style="--c:var(--brand)">Q</span><b>${esc(x[0])}</b><span></span><span class="ans">↳ ${esc(x[1])}</span></li>`).join('');
+$('#ql').innerHTML=QNA.map((x,i)=>`<details${i===0?' open':''}><summary><span class="q">Q</span>${esc(x[0])}</summary><div class="a"><span class="q aq">A</span><p>${esc(x[1]).replace(/\n/g,'<br>')}</p></div></details>`).join('');
 {const btn=(u,t,ic)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${ic}${t}</a>`:`<a class="off" aria-disabled="true">${ic}${t}</a>`;
 const IDL='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-4-4 4 4 4-4M3 14h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ICL='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 12.5h7a3 3 0 0 0 .4-6 4 4 0 0 0-7.7.8 2.6 2.6 0 0 0 .3 5.2z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -457,7 +469,7 @@ gantt();
 
 const PAGES=[...document.querySelectorAll('.sec')].map(s=>s.id);
 function route(){
-  const SOON=['kpi','qna'];let id=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'notice';if(SOON.includes(id))id='notice';
+  const SOON=['kpi'];let id=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'notice';if(SOON.includes(id))id='notice';
   document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('show',s.id===id));
   document.querySelectorAll('#nav a').forEach(a=>{const on=a.hash==='#'+id;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   window.scrollTo(0,0);
